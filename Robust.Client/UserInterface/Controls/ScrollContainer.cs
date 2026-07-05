@@ -56,6 +56,8 @@ namespace Robust.Client.UserInterface.Controls
         }
 
         private bool _reserveScrollbarSpace;
+        private bool _scrollToBottomQueued;
+
         public bool ReserveScrollbarSpace
         {
             get => _reserveScrollbarSpace;
@@ -324,10 +326,16 @@ namespace Robust.Client.UserInterface.Controls
         {
             base.ArrangeCore(finalRect);
 
+            if (_scrollToBottomQueued)
+            {
+                VScrollTarget = float.PositiveInfinity;
+            }
+
             if (!_queueScrolled) return;
 
             OnScrolled?.Invoke();
             _queueScrolled = false;
+
         }
 
         protected internal override void MouseWheel(GUIMouseWheelEventArgs args)
@@ -409,6 +417,19 @@ namespace Robust.Client.UserInterface.Controls
 
             InvalidateArrange();
             _queueScrolled = true;
+        }
+
+        /// <summary>
+        /// Queues a Scroll to Bottom. Subscribe to OnScrolled if you need to know when it is done.
+        /// </summary>
+        public void ScrollToBottom()
+        {
+            if (!VScrollEnabled)
+            {
+                return;
+            }
+
+            _scrollToBottomQueued = true;
         }
     }
 }
